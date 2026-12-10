@@ -3,7 +3,7 @@ include Devise
 ActiveAdmin.register User do
 
   permit_params :first_name, :last_name, :email, :password, :password_confirmation, :avatar,
-                assignment_bans_attributes: [:id, :user, :assigned_to_id, :_destroy],
+                assignment_bans_attributes: [:id, :assigned_to_id, :_destroy],
                 ideas_attributes: [:id, :name, :user, :created_by_id, :_destroy]
 
   controller do
@@ -69,12 +69,12 @@ ActiveAdmin.register User do
     end
     f.has_many :assignment_bans do |ban|
       ban.inputs "Bans" do
-        if !ban.object.nil?
+        if !ban.object.nil? && ban.object.user_id != ban.object.assigned_to_id
           ban.input :_destroy, :as => :boolean, :label => "Delete?"
         end
 
-        ban.input :user, collection: User.all.collect {|u| [u.email, u.id]}, as: :select
-        ban.input :assigned_to, collection: User.all.collect {|u| [u.email, u.id]}, as: :select
+        users = ban.object.nil? || ban.object.new_record? ? User.where.not(:id => f.object.id) : User.all
+        ban.input :assigned_to, :collection => users.collect {|u| [u.email, u.id]}, :as => :select
       end
     end
     f.actions

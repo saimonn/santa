@@ -16,7 +16,6 @@ when "development"
   User.create!(first_name: 'user6', last_name: 'lastname6', email: 'user6@santa.com', password: 'password', password_confirmation: 'password')
 
   User.all.each do |user|
-    user.assignment_bans.create!(:assigned_to => user)
     user.assignment_bans.create!(:assigned_to => User.find(user.id + 1)) unless user.id == User.last.id
   end
 
