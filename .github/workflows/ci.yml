@@ -1,0 +1,44 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - develop
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: ruby:2.3
+    env:
+      RAILS_ENV: test
+      BUNDLE_JOBS: 4
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sed -i 's|http://deb.debian.org/debian|http://archive.debian.org/debian|g' /etc/apt/sources.list
+          sed -i 's|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|g' /etc/apt/sources.list
+          sed -i '/stretch-updates/d' /etc/apt/sources.list
+          apt-get update -qq -o Acquire::Check-Valid-Until=false
+          apt-get install -y -qq --allow-unauthenticated nodejs
+
+      - name: Install bundler
+        run: gem install bundler -v 1.17.3 --no-document
+
+      - name: Cache gems
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/bundle
+          key: ${{ runner.os }}-gems-${{ hashFiles('Gemfile.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gems-
+
+      - name: Install gems
+        run: bundle install --jobs 4 --retry 3
+
+      - name: Run tests
+        run: bundle exec rails test
