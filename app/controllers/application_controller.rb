@@ -46,7 +46,7 @@ class ApplicationController < ActionController::Base
           @current_assignments = Assignment.where(user: current_user, year: Time.zone.now.year)
         end
       end
-      @assignments = @previous_assignments
+      @assignments = @previous_assignments || []
       @assignments += @current_assignments if @current_assignments
     end
 
@@ -63,7 +63,6 @@ class ApplicationController < ActionController::Base
           end
           # This step is required to only get unique entries
           @ideas = Idea.where(id: idea_ids)
-          puts @ideas.inspect
         end
       end
     end

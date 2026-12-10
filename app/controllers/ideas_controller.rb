@@ -5,7 +5,7 @@ class IdeasController < InheritedResources::Base
 
   def index
     visible_ideas
-    render 'user/show' if @user
+    render 'user/show' if @user && request.format.html?
   end
 
   def show

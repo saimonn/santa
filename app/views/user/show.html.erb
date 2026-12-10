@@ -40,7 +40,7 @@
     </div>
     <div class="row">
       <div class="col m12">
-        <% if @current_assignments or @ideas.count > 0 or @previous_assignments %>
+        <% if @current_assignments or (@ideas && @ideas.count > 0) or @previous_assignments %>
         <hr>
         <p class="center-align">Have an idea for <%= @user.first_name %>?</p>
         <% else %>

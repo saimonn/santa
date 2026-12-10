@@ -4,7 +4,7 @@ class AssignmentsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
   setup do
-    @this_year = 2017
+    @this_year = Time.zone.now.year
     sign_in users(:one)
     @user_id = User.where(email: users(:one).email).first.id
   end
@@ -84,7 +84,7 @@ class AssignmentsControllerTest < ActionDispatch::IntegrationTest
     user_two_id = User.where(email: users(:two).email).first.id
     get user_assignment_index_url(user_two_id), params: { format: :json }
     JSON.parse(@response.body).each do |obj|
-      assert_not_equal obj["year"], @current_year
+      assert_not_equal obj["year"], @this_year
     end
   end
 end

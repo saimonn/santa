@@ -23,23 +23,23 @@ class IdeasControllerTest < ActionDispatch::IntegrationTest
 
   test "should create idea" do
     assert_difference('Idea.count') do
-      post user_ideas_url(@user), params: { idea: { created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
+      post user_ideas_url(@user), params: { idea: { user_id: @user.id, created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
     end
 
-    assert_redirected_to user_idea_url(@user, Idea.last)
+    assert_redirected_to user_path(@user)
   end
 
   test "should create a private idea" do
     @idea = ideas(:four)
     assert_difference('Idea.count') do
-      post user_ideas_url(@user), params: { idea: { created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
+      post user_ideas_url(@user), params: { idea: { user_id: @user.id, created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
     end
 
-    assert_redirected_to user_idea_url(@user, Idea.last)
+    assert_redirected_to user_path(@user)
   end
 
   test "should show idea" do
-    get user_ideas_url(@user, @idea)
+    get user_idea_url(@user, @idea)
     assert_response :success
   end
 
@@ -49,8 +49,8 @@ class IdeasControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should update idea" do
-    patch user_idea_url(@user, @idea), params: { idea: { created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
-    assert_redirected_to user_idea_url(@user, @idea)
+    patch user_idea_url(@user, @idea), params: { idea: { user_id: @user.id, created_by_id: @idea.created_by_id, name: @idea.name, private: @idea.private } }
+    assert_redirected_to user_path(@user)
   end
 
   test "should destroy idea" do
@@ -58,7 +58,7 @@ class IdeasControllerTest < ActionDispatch::IntegrationTest
       delete user_idea_url(@user, @idea)
     end
 
-    assert_redirected_to user_ideas_url(@user)
+    assert_redirected_to user_path(@user)
   end
 
   # Content
