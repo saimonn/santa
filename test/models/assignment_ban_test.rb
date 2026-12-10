@@ -15,4 +15,12 @@ class AssignmentBanTest < ActiveSupport::TestCase
     ban = AssignmentBan.new(:user => users(:one), :assigned_to => users(:two))
     assert ban.save
   end
+
+  test "a user cannot ban the same user twice" do
+    ban = AssignmentBan.new(:user => users(:one), :assigned_to => users(:two))
+    assert ban.save
+
+    duplicate = AssignmentBan.new(:user => users(:one), :assigned_to => users(:two))
+    assert_not duplicate.save
+  end
 end
