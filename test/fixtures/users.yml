@@ -6,6 +6,10 @@
 #
 one:
   email: one@user.com
+  first_name: One
+  last_name: User
 
 two:
   email: two@user.com
+  first_name: Two
+  last_name: User
