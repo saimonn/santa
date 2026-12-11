@@ -47,11 +47,26 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
+      - name: Set image name
+        id: image
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKER_IMAGE: ${{ vars.DOCKER_IMAGE }}
+        run: |
+          username="$(printf '%s' "$DOCKERHUB_USERNAME" | tr -d '[:space:]')"
+          if [ -z "$username" ]; then
+            echo "DOCKERHUB_USERNAME must not be empty" >&2
+            exit 1
+          fi
+          image="${DOCKER_IMAGE:-$username/santa}"
+          image="$(printf '%s' "$image" | tr -d '[:space:]')"
+          echo "name=$image" >> "$GITHUB_OUTPUT"
+
       - name: Extract metadata
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ vars.DOCKER_IMAGE || format('{0}/santa', secrets.DOCKERHUB_USERNAME) }}
+          images: ${{ steps.image.outputs.name }}
           tags: |
             type=ref,event=branch
             type=sha,prefix=sha-
