@@ -3,7 +3,7 @@ include Devise
 ActiveAdmin.register User do
 
   permit_params :first_name, :last_name, :email, :password, :password_confirmation, :avatar,
-                assignment_bans_attributes: [:id, :assigned_to_id, :_destroy],
+                :banned_user_ids => [],
                 ideas_attributes: [:id, :name, :user, :created_by_id, :_destroy]
 
   controller do
@@ -67,15 +67,12 @@ ActiveAdmin.register User do
       f.input :password_confirmation, :required => false
       f.input :avatar, as: :file
     end
-    f.has_many :assignment_bans do |ban|
-      ban.inputs "Bans" do
-        if !ban.object.nil? && ban.object.user_id != ban.object.assigned_to_id
-          ban.input :_destroy, :as => :boolean, :label => "Delete?"
-        end
-
-        users = ban.object.nil? || ban.object.new_record? ? User.where.not(:id => f.object.id) : User.all
-        ban.input :assigned_to, :collection => users.collect {|u| [u.email, u.id]}, :as => :select
-      end
+    f.inputs "Bans" do
+      f.input :banned_user_ids,
+              :as => :check_boxes,
+              :collection => User.order(:email).collect { |user| [user.email, user.id] },
+              :label => "This user should avoid gifting these users:",
+              :hint => "The user is always banned from gifting themselves."
     end
     f.actions
   end
